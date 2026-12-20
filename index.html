@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f4f2ec" />
+  <title>ЛОВИ — вещи находят новых хозяев</title>
+  <meta name="description" content="Демо-маркетплейс объявлений: техника, дом, спорт, одежда и многое другое." />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root {
+      --ink: #171a17;
+      --muted: #777d75;
+      --paper: #f4f2ec;
+      --card: #fffefa;
+      --line: #e6e3da;
+      --lime: #d3f36b;
+      --lime-dark: #b7db4d;
+      --orange: #ff8059;
+      --soft: #ecefe6;
+      --shadow: 0 18px 48px rgba(24, 29, 22, .09);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'DM Sans', 'Manrope', sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1240px, calc(100% - 44px)); margin: 0 auto; }
+    .topline { background: #1b201b; color: #e8ebdf; font-size: 12px; letter-spacing: .02em; }
+    .topline-inner { min-height: 34px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .topline a { color: #e8ebdf; text-decoration: none; opacity: .8; }
+    .topline a:hover { opacity: 1; }
+    .header { position: sticky; top: 0; z-index: 20; background: rgba(244,242,236,.93); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(220,218,208,.8); }
+    .header-inner { height: 78px; display:flex; align-items:center; gap: 30px; }
+    .logo { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); min-width: 154px; }
+    .logo-mark { width:37px; height:37px; display:grid; place-items:center; border-radius:13px 13px 13px 4px; background:var(--lime); font-size:22px; font-weight:800; transform:rotate(-5deg); }
+    .logo-word { font-weight:800; font-size:22px; letter-spacing:-1.3px; }
+    .location { border:1px solid var(--line); background:rgba(255,255,255,.55); border-radius:999px; padding:10px 14px; display:flex; align-items:center; gap:8px; color:#4e554c; font-size:13px; white-space:nowrap; }
+    .location svg { width:15px; height:15px; }
+    .header-search { flex:1; position:relative; }
+    .header-search input { width:100%; height:46px; border:1px solid var(--line); border-radius:14px; padding:0 52px 0 17px; background:#fffefa; outline:none; transition:.2s; color:var(--ink); }
+    .header-search input:focus { border-color:#a9c95b; box-shadow:0 0 0 4px rgba(211,243,107,.22); }
+    .search-icon { position:absolute; right:16px; top:13px; color:#7c8278; pointer-events:none; }
+    .header-actions { display:flex; align-items:center; gap:10px; }
+    .icon-button { height:43px; min-width:43px; border:1px solid var(--line); background:#fffefa; border-radius:14px; display:grid; place-items:center; position:relative; color:var(--ink); transition:.18s; }
+    .icon-button:hover { transform:translateY(-2px); border-color:#c3caad; }
+    .icon-button svg { width:19px; height:19px; }
+    .count { position:absolute; top:-6px; right:-5px; background:var(--orange); color:white; border:2px solid var(--paper); width:18px; height:18px; border-radius:50%; font-size:10px; display:grid; place-items:center; font-weight:700; }
+    .primary { border:0; border-radius:14px; background:var(--ink); color:white; font-weight:700; padding:13px 18px; transition:.18s; }
+    .primary:hover { background:#303a2d; transform:translateY(-2px); }
+    .primary.lime { background:var(--lime); color:#20251c; }
+    .primary.lime:hover { background:var(--lime-dark); }
+    .mobile-menu { display:none; }
+
+    .hero { padding:34px 0 27px; }
+    .hero-panel { min-height:280px; border-radius:30px; background:#dce7c9; position:relative; overflow:hidden; padding:42px 48px; display:flex; align-items:center; }
+    .hero-copy { position:relative; z-index:2; max-width:540px; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(35,47,30,.19); border-radius:999px; padding:7px 11px; font-size:11px; text-transform:uppercase; font-weight:800; letter-spacing:.09em; color:#4c5c3e; }
+    .eyebrow-dot { width:7px; height:7px; border-radius:50%; background:#7ca63a; }
+    h1 { font-family:Manrope, sans-serif; font-size:clamp(38px, 5vw, 61px); line-height:.99; letter-spacing:-3.3px; margin:18px 0 14px; max-width:520px; }
+    .hero-copy p { margin:0; color:#59634d; font-size:15px; line-height:1.55; max-width:415px; }
+    .hero-art { position:absolute; right:20px; top:0; bottom:0; width:48%; }
+    .hero-orbit { position:absolute; width:340px; height:340px; border-radius:50%; background:#c9dcad; right:74px; top:-25px; }
+    .hero-orbit:after { content:''; position:absolute; inset:24px; border:1px solid rgba(45,65,35,.18); border-radius:50%; }
+    .hero-photo { position:absolute; width:226px; height:222px; object-fit:cover; border:9px solid #fffdf6; border-radius:17px; box-shadow:0 25px 40px rgba(41,52,32,.18); }
+    .hero-photo.one { right:170px; top:38px; transform:rotate(-9deg); }
+    .hero-photo.two { right:18px; top:67px; transform:rotate(8deg); width:174px; height:185px; }
+    .floating-tag { position:absolute; right:102px; bottom:25px; background:var(--lime); padding:12px 16px; border-radius:14px; box-shadow:0 12px 24px rgba(42,57,27,.16); font-size:12px; font-weight:800; transform:rotate(-4deg); }
+    .hero-search-mobile { display:none; }
+
+    .quick-cats { display:flex; gap:10px; overflow-x:auto; padding:3px 0 19px; scrollbar-width:none; }
+    .quick-cats::-webkit-scrollbar { display:none; }
+    .cat-pill { flex:none; border:1px solid var(--line); background:rgba(255,255,255,.6); color:#4e554c; border-radius:999px; padding:10px 15px; font-size:13px; font-weight:600; transition:.18s; }
+    .cat-pill:hover { border-color:#b9c68e; background:#fff; }
+    .cat-pill.active { background:var(--ink); border-color:var(--ink); color:white; }
+    .cat-emoji { margin-right:6px; }
+
+    .catalog-head { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin:14px 0 18px; }
+    .section-kicker { color:#8a9085; text-transform:uppercase; letter-spacing:.11em; font-weight:800; font-size:10px; margin-bottom:7px; }
+    h2 { font-family:Manrope,sans-serif; margin:0; font-size:30px; letter-spacing:-1.4px; line-height:1.05; }
+    .catalog-head p { margin:8px 0 0; color:var(--muted); font-size:13px; }
+    .sort-wrap { display:flex; align-items:center; gap:9px; color:#7b8177; font-size:12px; white-space:nowrap; }
+    .sort-wrap select { border:1px solid var(--line); background:#fffefa; border-radius:12px; padding:11px 32px 11px 13px; color:var(--ink); outline:none; }
+
+    .catalog-layout { display:grid; grid-template-columns:245px minmax(0,1fr); gap:22px; align-items:start; padding-bottom:70px; }
+    .filters { border:1px solid var(--line); background:rgba(255,254,250,.72); border-radius:20px; padding:20px; position:sticky; top:100px; }
+    .filter-heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .filter-heading strong { font-family:Manrope,sans-serif; font-size:16px; letter-spacing:-.4px; }
+    .reset { border:0; background:none; color:#8a9085; font-size:11px; text-decoration:underline; padding:4px; }
+    .filter-group { padding:15px 0; border-top:1px solid var(--line); }
+    .filter-label { display:block; font-size:12px; font-weight:700; margin-bottom:11px; }
+    .filter-select, .filter-input { width:100%; min-width:0; border:1px solid var(--line); border-radius:11px; background:#fffefa; padding:11px 12px; color:#394036; outline:none; font-size:12px; }
+    .filter-select:focus, .filter-input:focus { border-color:#adca61; }
+    .price-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .check-row { display:flex; align-items:center; gap:9px; font-size:12px; color:#545b51; margin:9px 0; cursor:pointer; }
+    .check-row input { accent-color:#20271d; width:15px; height:15px; }
+    .filter-note { font-size:10px; color:#9a9f95; line-height:1.45; margin:11px 0 0; }
+    .filter-apply { width:100%; margin-top:5px; }
+    .results-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; color:#8b9187; font-size:12px; }
+    .results-bar strong { color:var(--ink); }
+    .view-toggle { display:flex; border:1px solid var(--line); background:#fffefa; border-radius:10px; padding:3px; gap:2px; }
+    .view-toggle button { width:29px; height:27px; border:0; background:transparent; color:#9aa094; border-radius:7px; display:grid; place-items:center; }
+    .view-toggle button.active { background:#e9eddf; color:#273022; }
+    .product-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+    .product-card { min-width:0; background:var(--card); border:1px solid #eeece4; border-radius:19px; overflow:hidden; transition:transform .2s, box-shadow .2s; cursor:pointer; position:relative; }
+    .product-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); }
+    .product-media { aspect-ratio:1.24 / 1; background:#eceee6; position:relative; overflow:hidden; }
+    .product-media img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .5s; }
+    .product-card:hover .product-media img { transform:scale(1.045); }
+    .product-badge { position:absolute; top:12px; left:12px; background:rgba(255,254,250,.92); border-radius:8px; padding:6px 8px; font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; backdrop-filter:blur(8px); }
+    .product-badge.new { background:var(--lime); }
+    .favorite { position:absolute; right:11px; top:11px; width:34px; height:34px; display:grid; place-items:center; border:0; border-radius:50%; background:rgba(255,254,250,.94); color:#687064; transition:.18s; z-index:2; }
+    .favorite:hover { transform:scale(1.08); }
+    .favorite.saved { color:#ee6d59; }
+    .favorite svg { width:17px; height:17px; }
+    .product-info { padding:14px 14px 13px; }
+    .price { font-family:Manrope,sans-serif; font-size:21px; font-weight:800; letter-spacing:-.8px; margin-bottom:5px; }
+    .product-title { font-size:13px; font-weight:700; line-height:1.35; min-height:35px; margin:0 0 8px; color:#272c25; }
+    .product-meta { display:flex; align-items:center; gap:7px; color:#92988e; font-size:10px; min-height:15px; }
+    .meta-dot { width:3px; height:3px; background:#b9beb4; border-radius:50%; }
+    .seller-line { display:flex; align-items:center; gap:7px; border-top:1px solid #f0eee7; padding-top:10px; margin-top:11px; font-size:10px; color:#777f73; }
+    .avatar { width:21px; height:21px; border-radius:50%; display:grid; place-items:center; background:#e8eddd; color:#536047; font-size:9px; font-weight:800; }
+    .seller-name { color:#555d51; font-weight:700; }
+    .card-arrow { margin-left:auto; color:#9ca294; font-size:15px; }
+    .empty { grid-column:1/-1; background:#fffefa; border:1px dashed #d8ddce; border-radius:20px; padding:55px 20px; text-align:center; }
+    .empty-icon { font-size:36px; margin-bottom:10px; }
+    .empty h3 { margin:0 0 7px; font:800 19px Manrope,sans-serif; }
+    .empty p { margin:0; font-size:13px; color:#81887d; }
+    .product-grid.list { grid-template-columns:1fr; }
+    .product-grid.list .product-card { display:grid; grid-template-columns:200px 1fr; }
+    .product-grid.list .product-media { aspect-ratio:auto; min-height:165px; }
+    .product-grid.list .product-info { padding:18px; }
+    .product-grid.list .product-title { min-height:0; font-size:15px; }
+
+    .bottom-banner { background:#1b201b; border-radius:24px; color:#f9faef; padding:26px 30px; display:flex; align-items:center; justify-content:space-between; gap:20px; margin:0 0 65px; overflow:hidden; position:relative; }
+    .bottom-banner:after { content:'↗'; font-family:Manrope,sans-serif; font-size:180px; line-height:1; color:rgba(211,243,107,.12); position:absolute; right:200px; top:-55px; transform:rotate(-20deg); }
+    .bottom-banner h3 { font:800 22px Manrope,sans-serif; margin:0 0 5px; letter-spacing:-.8px; position:relative; z-index:1; }
+    .bottom-banner p { margin:0; color:#b3bbae; font-size:12px; position:relative; z-index:1; }
+    .bottom-banner button { position:relative; z-index:1; flex:none; }
+    footer { border-top:1px solid var(--line); padding:25px 0 35px; color:#92988e; font-size:11px; }
+    .footer-inner { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+    .footer-brand { color:#3e463a; font-weight:800; letter-spacing:-.5px; }
+
+    .overlay { position:fixed; inset:0; background:rgba(20,25,19,.48); backdrop-filter:blur(5px); z-index:50; display:none; align-items:center; justify-content:center; padding:20px; }
+    .overlay.open { display:flex; }
+    .modal { width:min(780px,100%); max-height:min(90vh,850px); overflow:auto; background:#fffefa; border-radius:24px; box-shadow:0 30px 90px rgba(0,0,0,.24); position:relative; animation:pop .2s ease-out; }
+    @keyframes pop { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:none; } }
+    .modal-close { position:absolute; right:15px; top:15px; z-index:4; width:36px; height:36px; border:1px solid rgba(230,227,218,.9); background:rgba(255,254,250,.94); border-radius:50%; display:grid; place-items:center; font-size:21px; color:#4d5548; }
+    .detail-layout { display:grid; grid-template-columns:1fr 1fr; }
+    .detail-image { min-height:420px; background:#e9ede3; }
+    .detail-image img { width:100%; height:100%; min-height:420px; object-fit:cover; display:block; }
+    .detail-content { padding:42px 32px 30px; }
+    .detail-category { color:#8a9282; text-transform:uppercase; letter-spacing:.1em; font-size:10px; font-weight:800; }
+    .detail-content h2 { font-size:27px; margin:10px 0 11px; line-height:1.08; }
+    .detail-price { font:800 29px Manrope,sans-serif; letter-spacing:-1px; margin-bottom:16px; }
+    .detail-description { color:#6f776b; font-size:13px; line-height:1.65; margin:0 0 21px; }
+    .detail-facts { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:22px; }
+    .fact { border-radius:999px; background:#f0f2e9; padding:8px 11px; color:#596151; font-size:10px; }
+    .seller-box { display:flex; align-items:center; gap:10px; background:#f5f5ef; border-radius:14px; padding:12px; margin:0 0 15px; }
+    .seller-box .avatar { width:37px; height:37px; font-size:12px; }
+    .seller-box strong { display:block; font-size:12px; margin-bottom:3px; }
+    .seller-box small { color:#899084; font-size:10px; }
+    .detail-actions { display:grid; gap:8px; }
+    .detail-actions .primary { width:100%; }
+    .secondary { border:1px solid var(--line); border-radius:13px; background:#fffefa; padding:12px; font-size:12px; font-weight:700; color:#4b5445; }
+    .form-modal { width:min(540px,100%); padding:31px; }
+    .form-modal h2 { font-size:26px; margin:0 0 7px; }
+    .form-intro { color:#7f877a; font-size:12px; line-height:1.5; margin:0 0 21px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+    .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .field.full { grid-column:1/-1; }
+    .field label { color:#687061; font-size:11px; font-weight:700; }
+    .field input, .field select, .field textarea { border:1px solid var(--line); border-radius:11px; padding:11px 12px; background:#fff; color:#242a21; outline:none; font-size:12px; width:100%; }
+    .field textarea { min-height:85px; resize:vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color:#a9c95b; box-shadow:0 0 0 3px rgba(211,243,107,.2); }
+    .form-submit { width:100%; margin-top:17px; }
+    .fineprint { font-size:10px; color:#9a9f95; line-height:1.4; margin:11px 0 0; text-align:center; }
+    .toast { position:fixed; left:50%; bottom:26px; transform:translate(-50%,20px); opacity:0; pointer-events:none; z-index:100; background:#1b201b; color:#f7f8ee; border-radius:12px; padding:12px 17px; font-size:12px; box-shadow:0 12px 32px rgba(0,0,0,.18); transition:.25s; }
+    .toast.show { transform:translate(-50%,0); opacity:1; }
+    .mobile-filter { display:none; }
+
+    @media (max-width: 1000px) {
+      .header-inner { gap:15px; }
+      .location { display:none; }
+      .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .hero-art { width:43%; right:-25px; }
+      .hero-photo.one { right:135px; }
+      .hero-photo.two { right:0; }
+    }
+    @media (max-width: 700px) {
+      .shell { width:min(100% - 28px, 540px); }
+      .topline-inner { justify-content:center; min-height:30px; }
+      .topline-inner span:last-child { display:none; }
+      .header-inner { height:65px; gap:10px; }
+      .logo { min-width:0; }
+      .logo-word { font-size:19px; }
+      .logo-mark { width:32px; height:32px; font-size:19px; }
+      .header-search { display:none; }
+      .header-actions { margin-left:auto; gap:7px; }
+      .header-actions .primary { padding:10px 12px; font-size:11px; }
+      .icon-button { width:38px; height:38px; min-width:38px; border-radius:12px; }
+      .hero { padding:17px 0 18px; }
+      .hero-panel { padding:25px 22px; min-height:295px; align-items:flex-start; border-radius:23px; }
+      .hero-copy { max-width:100%; }
+      h1 { font-size:41px; letter-spacing:-2.3px; max-width:340px; margin:15px 0 10px; }
+      .hero-copy p { font-size:12px; max-width:270px; }
+      .hero-art { width:100%; height:112px; top:auto; bottom:0; right:0; opacity:.88; }
+      .hero-orbit { width:170px; height:170px; right:-5px; top:-10px; }
+      .hero-orbit:after { inset:12px; }
+      .hero-photo { width:100px; height:95px; border-width:5px; border-radius:10px; }
+      .hero-photo.one { right:100px; top:0; transform:rotate(-8deg); }
+      .hero-photo.two { width:85px; height:88px; right:18px; top:18px; transform:rotate(7deg); }
+      .floating-tag { font-size:8px; padding:7px 9px; right:118px; bottom:9px; }
+      .hero-search-mobile { display:block; margin-top:15px; position:relative; z-index:3; }
+      .hero-search-mobile input { height:43px; width:100%; border:1px solid rgba(46,60,35,.18); border-radius:12px; padding:0 14px; outline:none; background:#fffefa; font-size:12px; }
+      .quick-cats { padding-bottom:14px; gap:7px; }
+      .cat-pill { font-size:11px; padding:9px 12px; }
+      .catalog-head { align-items:flex-start; flex-direction:column; margin-top:10px; gap:12px; }
+      h2 { font-size:26px; }
+      .catalog-head p { font-size:11px; }
+      .sort-wrap { width:100%; justify-content:space-between; }
+      .sort-wrap select { flex:1; max-width:210px; }
+      .catalog-layout { display:block; padding-bottom:35px; }
+      .filters { display:none; position:fixed; z-index:40; left:12px; right:12px; bottom:12px; top:auto; max-height:80vh; overflow:auto; box-shadow:0 15px 50px rgba(0,0,0,.2); }
+      .filters.mobile-open { display:block; }
+      .mobile-filter { display:inline-flex; border:1px solid var(--line); border-radius:11px; background:#fffefa; padding:9px 12px; align-items:center; gap:7px; color:#394035; font-size:11px; font-weight:700; }
+      .results-bar { font-size:10px; margin-bottom:10px; }
+      .product-grid { gap:9px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .product-card { border-radius:15px; }
+      .product-media { aspect-ratio:1.1/1; }
+      .product-badge { top:7px; left:7px; padding:5px 6px; font-size:8px; }
+      .favorite { width:29px; height:29px; right:7px; top:7px; }
+      .product-info { padding:10px 10px 11px; }
+      .price { font-size:17px; }
+      .product-title { font-size:11px; min-height:30px; }
+      .product-meta { font-size:9px; gap:5px; }
+      .seller-line { margin-top:8px; padding-top:8px; font-size:9px; }
+      .avatar { width:18px; height:18px; font-size:8px; }
+      .product-grid.list .product-card { grid-template-columns:115px 1fr; }
+      .product-grid.list .product-info { padding:10px; }
+      .bottom-banner { padding:20px; border-radius:19px; margin-bottom:35px; align-items:flex-start; flex-direction:column; }
+      .bottom-banner h3 { font-size:18px; }
+      .bottom-banner p { font-size:11px; max-width:250px; }
+      .bottom-banner:after { right:15px; top:-35px; font-size:120px; }
+      footer { padding-bottom:25px; }
+      .footer-inner { flex-direction:column; gap:8px; }
+      .overlay { padding:10px; align-items:flex-end; }
+      .modal { border-radius:21px; max-height:92vh; }
+      .detail-layout { display:block; }
+      .detail-image, .detail-image img { min-height:0; height:230px; }
+      .detail-content { padding:22px; }
+      .detail-content h2 { font-size:22px; }
+      .detail-price { font-size:25px; }
+      .form-modal { padding:25px 20px; }
+      .form-grid { grid-template-columns:1fr; gap:11px; }
+      .field.full { grid-column:auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topline"><div class="shell topline-inner"><span>Небольшие находки — большие истории</span><span>Демо-площадка · <a href="#catalog">Смотреть объявления ↓</a></span></div></div>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="logo" href="#top" aria-label="ЛОВИ — на главную"><span class="logo-mark">л</span><span class="logo-word">ЛОВИ</span></a>
+      <div class="location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Астрахань <span style="color:#a1a798">⌄</span></div>
+      <div class="header-search"><input id="searchInput" type="search" placeholder="Найти что-нибудь интересное…" autocomplete="off" /><span class="search-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span></div>
+      <div class="header-actions">
+        <button class="icon-button" id="favoritesShortcut" aria-label="Избранное" title="Избранное"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg><span class="count" id="favoriteCount">0</span></button>
+        <button class="primary" id="openListing">＋ Объявление</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="shell">
+    <section class="hero">
+      <div class="hero-panel">
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="eyebrow-dot"></i> МАРКЕТПЛЕЙС РЯДОМ</span>
+          <h1>Вещи находят<br>новых хозяев.</h1>
+          <p>Покупай с интересом, продавай без лишних хлопот. Хорошие находки уже рядом.</p>
+          <div class="hero-search-mobile"><input id="mobileSearchInput" type="search" placeholder="Что будем искать? Например, велосипед" /></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-orbit"></div>
+          <img class="hero-photo one" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=85" alt="Наушники" />
+          <img class="hero-photo two" src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=600&q=85" alt="Кресло" />
+          <div class="floating-tag">нашёл — забрал ✳</div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="quick-cats" id="quickCats" aria-label="Категории">
+      <button class="cat-pill active" data-category="Все"><span class="cat-emoji">✳</span>Все объявления</button>
+      <button class="cat-pill" data-category="Электроника"><span class="cat-emoji">⌁</span>Электроника</button>
+      <button class="cat-pill" data-category="Для дома"><span class="cat-emoji">⌂</span>Для дома</button>
+      <button class="cat-pill" data-category="Спорт и отдых"><span class="cat-emoji">↗</span>Спорт и отдых</button>
+      <button class="cat-pill" data-category="Одежда"><span class="cat-emoji">◈</span>Одежда</button>
+      <button class="cat-pill" data-category="Детям"><span class="cat-emoji">☻</span>Детям</button>
+      <button class="cat-pill" data-category="Хобби"><span class="cat-emoji">✎</span>Хобби</button>
+    </nav>
+
+    <section id="catalog">
+      <div class="catalog-head">
+        <div><div class="section-kicker">Подобрали для тебя</div><h2 id="catalogTitle">Интересные находки</h2><p>Вещи от людей рядом — выбирай то, что давно искал.</p></div>
+        <div class="sort-wrap"><button class="mobile-filter" id="mobileFilterBtn">☷ Фильтры</button><span>Сортировка</span><select id="sortSelect" aria-label="Сортировка"><option value="recommended">Сначала интересное</option><option value="newest">Сначала новые</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option></select></div>
+      </div>
+      <div class="catalog-layout">
+        <aside class="filters" id="filtersPanel">
+          <div class="filter-heading"><strong>Фильтры</strong><button class="reset" id="resetFilters">Сбросить</button></div>
+          <div class="filter-group">
+            <label class="filter-label" for="categoryFilter">Категория</label>
+            <select class="filter-select" id="categoryFilter"><option value="Все">Все категории</option><option>Электроника</option><option>Для дома</option><option>Спорт и отдых</option><option>Одежда</option><option>Детям</option><option>Хобби</option></select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Цена, ₽</span>
+            <div class="price-row"><input class="filter-input" id="minPrice" type="number" min="0" placeholder="От"/><input class="filter-input" id="maxPrice" type="number" min="0" placeholder="До"/></div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Состояние</span>
+            <label class="check-row"><input type="checkbox" name="condition" value="Новое"/> Новое</label>
+            <label class="check-row"><input type="checkbox" name="condition" value="Отличное"/> Отличное</label>
+            <label class="check-row"><input type="checkbox" name="condition" value="Хорошее"/> Хорошее</label>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Местоположение</span>
+            <select class="filter-select" id="cityFilter"><option value="Все">Вся Астрахань</option><option value="Центр">Центр</option><option value="Ленинский">Ленинский район</option><option value="Советский">Советский район</option><option value="Кировский">Кировский район</option></select>
+            <p class="filter-note">В демо-версии объявления и районы условные.</p>
+          </div>
+          <button class="primary lime filter-apply" id="applyFilters">Показать товары</button>
+        </aside>
+        <div class="catalog-content">
+          <div class="results-bar"><span>Показано <strong id="resultCount">0</strong> объявлений</span><div class="view-toggle"><button class="active" id="gridView" title="Сетка">▦</button><button id="listView" title="Список">☰</button></div></div>
+          <div class="product-grid" id="productGrid" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-banner">
+      <div><h3>Есть вещь, которой пора в новую историю?</h3><p>Размести объявление — это займёт всего пару минут.</p></div>
+      <button class="primary lime" id="openListingBottom">Разместить бесплатно&nbsp; ↗</button>
+    </section>
+  </main>
+
+  <footer><div class="shell footer-inner"><span class="footer-brand">ЛОВИ ✳</span><span>Демо-маркетплейс · Товары и продавцы вымышлены</span><span>© 2026 ЛОВИ. Учебный проект.</span></div></footer>
+
+  <div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-label="Карточка объявления"><div class="modal" id="detailModal"><button class="modal-close" data-close="detailOverlay" aria-label="Закрыть">×</button><div id="detailBody"></div></div></div>
+  <div class="overlay" id="listingOverlay" role="dialog" aria-modal="true" aria-label="Новое объявление"><div class="modal form-modal"><button class="modal-close" data-close="listingOverlay" aria-label="Закрыть">×</button><h2>Новое объявление</h2><p class="form-intro">Расскажи о своей вещи — добавим её в демо-каталог прямо здесь.</p>
+    <form id="listingForm">
+      <div class="form-grid">
+        <div class="field full"><label for="listingTitle">Название *</label><input id="listingTitle" name="title" required maxlength="70" placeholder="Например, беспроводные наушники" /></div>
+        <div class="field"><label for="listingPrice">Цена, ₽ *</label><input id="listingPrice" name="price" type="number" required min="1" placeholder="4500" /></div>
+        <div class="field"><label for="listingCategory">Категория *</label><select id="listingCategory" name="category"><option>Электроника</option><option>Для дома</option><option>Спорт и отдых</option><option>Одежда</option><option>Детям</option><option>Хобби</option></select></div>
+        <div class="field"><label for="listingCondition">Состояние</label><select id="listingCondition" name="condition"><option>Отличное</option><option>Новое</option><option>Хорошее</option></select></div>
+        <div class="field"><label for="listingArea">Район</label><select id="listingArea" name="area"><option>Центр</option><option>Ленинский</option><option>Советский</option><option>Кировский</option></select></div>
+        <div class="field full"><label for="listingImage">Ссылка на фото (необязательно)</label><input id="listingImage" name="image" type="url" placeholder="https://…" /></div>
+        <div class="field full"><label for="listingDescription">Описание</label><textarea id="listingDescription" name="description" maxlength="500" placeholder="Опиши состояние, комплектацию и другие детали…"></textarea></div>
+      </div>
+      <button class="primary lime form-submit" type="submit">Опубликовать объявление ↗</button>
+      <p class="fineprint">Объявление сохранится в этом браузере. Это демонстрация — публикация не отправляется на сервер.</p>
+    </form>
+  </div></div>
+  <div class="overlay" id="messageOverlay" role="dialog" aria-modal="true" aria-label="Сообщение продавцу"><div class="modal form-modal"><button class="modal-close" data-close="messageOverlay" aria-label="Закрыть">×</button><h2>Написать продавцу</h2><p class="form-intro" id="messageIntro">Сообщение по объявлению</p><form id="messageForm"><div class="field"><label for="messageText">Твоё сообщение</label><textarea id="messageText" required maxlength="400" placeholder="Здравствуйте! Подскажите, пожалуйста…"></textarea></div><button class="primary lime form-submit" type="submit">Отправить сообщение</button><p class="fineprint">В демо-версии сообщение никуда не отправляется.</p></form></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const seedProducts = [
+      {id:1,title:'Наушники Sony WH-1000XM4',price:16500,category:'Электроника',condition:'Отличное',area:'Центр',seller:'Артём',avatar:'А',date:'Сегодня',badge:'Хит',image:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85',description:'Отличное звучание и активное шумоподавление. Наушники аккуратно использовались, амбушюры в хорошем состоянии. В комплекте чехол и кабель.'},
+      {id:2,title:'Кресло для чтения, скандинавский стиль',price:5900,category:'Для дома',condition:'Хорошее',area:'Ленинский',seller:'Мария',avatar:'М',date:'Сегодня',badge:'',image:'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=900&q=85',description:'Уютное кресло с деревянными ножками. Есть небольшие следы использования, конструкция крепкая. Отлично подойдёт для гостиной или уголка с книгами.'},
+      {id:3,title:'Велосипед Trek Marlin 5',price:35000,category:'Спорт и отдых',condition:'Отличное',area:'Советский',seller:'Денис',avatar:'Д',date:'Вчера',badge:'Торг',image:'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=900&q=85',description:'Горный велосипед для прогулок и лёгкого бездорожья. После обслуживания, переключатели работают чётко. Можно посмотреть и прокатиться при встрече.'},
+      {id:4,title:'Кофемашина DeLonghi',price:18900,category:'Для дома',condition:'Отличное',area:'Кировский',seller:'Ольга',avatar:'О',date:'Вчера',badge:'',image:'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85',description:'Компактная кофемашина, готовит ароматный кофе дома. Полностью рабочая, регулярно чистилась. Продаю, потому что перешла на другую модель.'},
+      {id:5,title:'Кроссовки Nike Air Max',price:7200,category:'Одежда',condition:'Хорошее',area:'Центр',seller:'Кирилл',avatar:'К',date:'2 дня назад',badge:'',image:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85',description:'Оригинальная пара в хорошем состоянии. Размер 42. Без повреждений, подошва целая. Могу отправить дополнительные фотографии по запросу.'},
+      {id:6,title:'Фотоаппарат Canon EOS M50',price:42000,category:'Электроника',condition:'Отличное',area:'Ленинский',seller:'Егор',avatar:'Е',date:'2 дня назад',badge:'Проверен',image:'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=85',description:'Беззеркальная камера для фото и видео. Небольшой пробег, матрица чистая. В комплекте объектив, аккумулятор, зарядка и ремень.'},
+      {id:7,title:'Настольная лампа с тёплым светом',price:2400,category:'Для дома',condition:'Новое',area:'Советский',seller:'Алина',avatar:'А',date:'3 дня назад',badge:'Новое',image:'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85',description:'Минималистичная лампа для рабочего стола или спальни. Мягкий свет, аккуратный корпус, в коробке.'},
+      {id:8,title:'Синтезатор Casio, 61 клавиша',price:8700,category:'Хобби',condition:'Хорошее',area:'Кировский',seller:'Павел',avatar:'П',date:'3 дня назад',badge:'',image:'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=900&q=85',description:'Хороший вариант для начинающего музыканта. Все клавиши и функции работают. Есть блок питания и пюпитр.'},
+      {id:9,title:'Рюкзак городской 20 литров',price:3100,category:'Одежда',condition:'Новое',area:'Центр',seller:'Виктория',avatar:'В',date:'4 дня назад',badge:'Новое',image:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85',description:'Лёгкий вместительный рюкзак на каждый день. Отделение для ноутбука, удобные лямки, водоотталкивающая ткань. Не использовался.'},
+      {id:10,title:'Игровая приставка Nintendo Switch',price:19500,category:'Электроника',condition:'Хорошее',area:'Ленинский',seller:'Никита',avatar:'Н',date:'4 дня назад',badge:'Торг',image:'https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&w=900&q=85',description:'Приставка в рабочем состоянии, экран без трещин. В комплекте док-станция, зарядное устройство и чехол.'},
+      {id:11,title:'Детский деревянный балансир',price:1800,category:'Детям',condition:'Отличное',area:'Советский',seller:'Светлана',avatar:'С',date:'5 дней назад',badge:'',image:'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=900&q=85',description:'Развивающая игрушка из дерева. Без сколов, поверхность чистая. Подойдёт для активных игр дома.'},
+      {id:12,title:'Умные часы в металлическом корпусе',price:6400,category:'Электроника',condition:'Отличное',area:'Центр',seller:'Роман',avatar:'Р',date:'5 дней назад',badge:'',image:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=85',description:'Стильные часы с уведомлениями и отслеживанием активности. Держат заряд несколько дней, есть коробка и магнитная зарядка.'}
+    ];
+    const fallbackImages = {
+      'Электроника':'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80',
+      'Для дома':'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=900&q=80',
+      'Спорт и отдых':'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=900&q=80',
+      'Одежда':'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
+      'Детям':'https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=900&q=80',
+      'Хобби':'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=900&q=80'
+    };
+    const $ = (s, root=document) => root.querySelector(s);
+    const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+    let customProducts = safeParse(localStorage.getItem('loovi-custom')) || [];
+    let favorites = safeParse(localStorage.getItem('loovi-favorites')) || [];
+    let products = [...customProducts, ...seedProducts];
+    let currentCategory = 'Все';
+    let favoritesOnly = false;
+    let listMode = false;
+    let activeProduct = null;
+    let toastTimer;
+
+    function safeParse(value) { try { return value ? JSON.parse(value) : null; } catch { return null; } }
+    function money(value) { return new Intl.NumberFormat('ru-RU').format(Number(value)) + ' ₽'; }
+    function saveState() {
+      localStorage.setItem('loovi-custom', JSON.stringify(customProducts));
+      localStorage.setItem('loovi-favorites', JSON.stringify(favorites));
+    }
+    function toast(message) {
+      const el = $('#toast'); el.textContent = message; el.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+    function filteredProducts() {
+      const query = ($('#searchInput')?.value || $('#mobileSearchInput')?.value || '').trim().toLowerCase();
+      const category = $('#categoryFilter').value;
+      const min = Number($('#minPrice').value) || 0;
+      const max = Number($('#maxPrice').value) || Infinity;
+      const selectedConditions = $$('input[name="condition"]:checked').map(x => x.value);
+      const city = $('#cityFilter').value;
+      let items = products.filter(p => {
+        const matchesQuery = !query || `${p.title} ${p.category} ${p.seller} ${p.description || ''}`.toLowerCase().includes(query);
+        const matchesCategory = (currentCategory === 'Все' || p.category === currentCategory) && (category === 'Все' || p.category === category);
+        const matchesPrice = p.price >= min && p.price <= max;
+        const matchesCondition = !selectedConditions.length || selectedConditions.includes(p.condition);
+        const matchesCity = city === 'Все' || p.area === city;
+        const matchesFavorite = !favoritesOnly || favorites.includes(p.id);
+        return matchesQuery && matchesCategory && matchesPrice && matchesCondition && matchesCity && matchesFavorite;
+      });
+      const sort = $('#sortSelect').value;
+      if (sort === 'cheap') items.sort((a,b) => a.price-b.price);
+      if (sort === 'expensive') items.sort((a,b) => b.price-a.price);
+      if (sort === 'newest') items.sort((a,b) => (b.id > 1000 ? b.id : 1000 - b.id) - (a.id > 1000 ? a.id : 1000 - a.id));
+      if (sort === 'recommended') items.sort((a,b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+      return items;
+    }
+    function render() {
+      const items = filteredProducts();
+      $('#resultCount').textContent = items.length;
+      $('#favoriteCount').textContent = favorites.length;
+      $('#catalogTitle').textContent = favoritesOnly ? 'Избранное' : currentCategory === 'Все' ? 'Интересные находки' : currentCategory;
+      const grid = $('#productGrid'); grid.classList.toggle('list', listMode);
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty"><div class="empty-icon">⌕</div><h3>Ничего не нашлось</h3><p>Попробуй изменить запрос или сбросить фильтры.</p></div>`;
+        return;
+      }
+      grid.innerHTML = items.map(p => `
+        <article class="product-card" data-id="${p.id}" tabindex="0" aria-label="${escapeHtml(p.title)}">
+          <div class="product-media">
+            <img src="${escapeAttr(p.image || fallbackImages[p.category] || fallbackImages['Для дома'])}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.src='${fallbackImages[p.category] || fallbackImages['Для дома']}'" />
+            ${p.badge ? `<span class="product-badge ${p.badge==='Новое'?'new':''}">${escapeHtml(p.badge)}</span>` : ''}
+            <button class="favorite ${favorites.includes(p.id)?'saved':''}" data-fav="${p.id}" aria-label="${favorites.includes(p.id)?'Убрать из избранного':'В избранное'}"><svg viewBox="0 0 24 24" fill="${favorites.includes(p.id)?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg></button>
+          </div>
+          <div class="product-info"><div class="price">${money(p.price)}</div><p class="product-title">${escapeHtml(p.title)}</p><div class="product-meta"><span>${escapeHtml(p.area)}</span><i class="meta-dot"></i><span>${escapeHtml(p.date || 'Недавно')}</span></div><div class="seller-line"><span class="avatar">${escapeHtml(p.avatar || (p.seller||'?').slice(0,1))}</span><span class="seller-name">${escapeHtml(p.seller || 'Продавец')}</span><span class="card-arrow">↗</span></div></div>
+        </article>`).join('');
+      $$('.product-card').forEach(card => {
+        card.addEventListener('click', e => { if (!e.target.closest('[data-fav]')) openDetails(Number(card.dataset.id)); });
+        card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('[data-fav]')) { e.preventDefault(); openDetails(Number(card.dataset.id)); } });
+      });
+      $$('[data-fav]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); toggleFavorite(Number(btn.dataset.fav)); }));
+    }
+    function escapeHtml(str='') { return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function escapeAttr(str='') { return escapeHtml(str).replace(/`/g,'&#96;'); }
+    function toggleFavorite(id) {
+      favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
+      saveState(); render(); toast(favorites.includes(id) ? 'Добавлено в избранное' : 'Убрано из избранного');
+    }
+    function openDetails(id) {
+      const p = products.find(x => x.id === id); if (!p) return;
+      activeProduct = p;
+      $('#detailBody').innerHTML = `<div class="detail-layout"><div class="detail-image"><img src="${escapeAttr(p.image || fallbackImages[p.category] || fallbackImages['Для дома'])}" alt="${escapeAttr(p.title)}" onerror="this.src='${fallbackImages[p.category] || fallbackImages['Для дома']}'" /></div><div class="detail-content"><div class="detail-category">${escapeHtml(p.category)} · ${escapeHtml(p.date || 'Недавно')}</div><h2>${escapeHtml(p.title)}</h2><div class="detail-price">${money(p.price)}</div><p class="detail-description">${escapeHtml(p.description || 'Продавец пока не добавил описание. Напиши ему, чтобы узнать подробности.')}</p><div class="detail-facts"><span class="fact">${escapeHtml(p.condition || 'Б/у')}</span><span class="fact">${escapeHtml(p.area || 'Астрахань')}</span><span class="fact">Самовывоз</span></div><div class="seller-box"><span class="avatar">${escapeHtml(p.avatar || (p.seller||'?').slice(0,1))}</span><div><strong>${escapeHtml(p.seller || 'Продавец')}</strong><small>На ЛОВИ недавно · отвечает быстро</small></div></div><div class="detail-actions"><button class="primary lime" id="messageSeller">Написать продавцу ↗</button><button class="secondary" id="showPhone">Показать телефон</button><button class="secondary" id="detailFavorite">${favorites.includes(p.id) ? '♥ В избранном' : '♡ Добавить в избранное'}</button></div></div></div>`;
+      showOverlay('detailOverlay');
+      $('#messageSeller').addEventListener('click', () => { $('#messageIntro').textContent = `Сообщение по объявлению «${p.title}»`; hideOverlay('detailOverlay'); showOverlay('messageOverlay'); });
+      $('#showPhone').addEventListener('click', e => { e.currentTarget.textContent = '+7 (999) 000-00-00'; toast('Это демонстрационный номер'); });
+      $('#detailFavorite').addEventListener('click', () => { toggleFavorite(p.id); $('#detailFavorite').textContent = favorites.includes(p.id) ? '♥ В избранном' : '♡ Добавить в избранное'; });
+    }
+    function showOverlay(id) { $('#'+id).classList.add('open'); document.body.style.overflow='hidden'; }
+    function hideOverlay(id) { $('#'+id).classList.remove('open'); if (!$$('.overlay.open').length) document.body.style.overflow=''; }
+    function openListing() { showOverlay('listingOverlay'); }
+    function setCategory(category) {
+      currentCategory = category; favoritesOnly = false; $('#categoryFilter').value = category;
+      $$('.cat-pill').forEach(b => b.classList.toggle('active', b.dataset.category === category)); render();
+    }
+    function resetFilters() {
+      currentCategory='Все'; favoritesOnly=false; $('#categoryFilter').value='Все'; $('#minPrice').value=''; $('#maxPrice').value=''; $('#cityFilter').value='Все'; $$('input[name="condition"]').forEach(x=>x.checked=false); $('#searchInput').value=''; $('#mobileSearchInput').value='';
+      $$('.cat-pill').forEach(b=>b.classList.toggle('active', b.dataset.category==='Все')); render();
+    }
+    $('#quickCats').addEventListener('click', e => { const btn = e.target.closest('[data-category]'); if (btn) setCategory(btn.dataset.category); });
+    $('#searchInput').addEventListener('input', () => { $('#mobileSearchInput').value=$('#searchInput').value; render(); });
+    $('#mobileSearchInput').addEventListener('input', () => { $('#searchInput').value=$('#mobileSearchInput').value; render(); });
+    $('#sortSelect').addEventListener('change', render);
+    $('#categoryFilter').addEventListener('change', e => { currentCategory=e.target.value; $$('.cat-pill').forEach(b=>b.classList.toggle('active',b.dataset.category===currentCategory)); favoritesOnly=false; render(); });
+    $('#applyFilters').addEventListener('click', () => { favoritesOnly=false; hideMobileFilters(); render(); });
+    $('#resetFilters').addEventListener('click', resetFilters);
+    $('#gridView').addEventListener('click', () => { listMode=false; $('#gridView').classList.add('active'); $('#listView').classList.remove('active'); render(); });
+    $('#listView').addEventListener('click', () => { listMode=true; $('#listView').classList.add('active'); $('#gridView').classList.remove('active'); render(); });
+    $('#favoritesShortcut').addEventListener('click', () => { favoritesOnly=!favoritesOnly; currentCategory='Все'; $('#categoryFilter').value='Все'; $$('.cat-pill').forEach(b=>b.classList.toggle('active',b.dataset.category==='Все')); render(); document.querySelector('#catalog').scrollIntoView({behavior:'smooth'}); });
+    $('#openListing').addEventListener('click', openListing); $('#openListingBottom').addEventListener('click', openListing);
+    $('#mobileFilterBtn').addEventListener('click', () => $('#filtersPanel').classList.toggle('mobile-open'));
+    function hideMobileFilters(){ $('#filtersPanel').classList.remove('mobile-open'); }
+    $$('[data-close]').forEach(btn => btn.addEventListener('click', () => hideOverlay(btn.dataset.close)));
+    $$('.overlay').forEach(overlay => overlay.addEventListener('click', e => { if (e.target===overlay) hideOverlay(overlay.id); }));
+    document.addEventListener('keydown', e => { if (e.key==='Escape') $$('.overlay.open').forEach(x=>hideOverlay(x.id)); });
+    $('#listingForm').addEventListener('submit', e => {
+      e.preventDefault(); const fd = new FormData(e.currentTarget);
+      const category=fd.get('category');
+      const rawImage=String(fd.get('image')||'').trim();
+      const image=/^https?:\/\//i.test(rawImage) ? rawImage : fallbackImages[category];
+      const item={id:Date.now(),title:String(fd.get('title')).trim(),price:Number(fd.get('price')),category,condition:fd.get('condition'),area:fd.get('area'),seller:'Вы',avatar:'Я',date:'Только что',badge:'Новое',image,description:String(fd.get('description')||'').trim()};
+      if (!item.title || !Number.isFinite(item.price) || item.price<1) return;
+      customProducts.unshift(item); products=[...customProducts,...seedProducts]; saveState(); e.currentTarget.reset(); hideOverlay('listingOverlay'); resetFilters(); $('#sortSelect').value='newest'; render(); toast('Объявление добавлено в каталог'); document.querySelector('#catalog').scrollIntoView({behavior:'smooth'});
+    });
+    $('#messageForm').addEventListener('submit', e => { e.preventDefault(); e.currentTarget.reset(); hideOverlay('messageOverlay'); toast('Сообщение подготовлено — это демо'); });
+    render();
+  </script>
+</body>
+</html>
